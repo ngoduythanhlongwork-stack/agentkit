@@ -1,19 +1,19 @@
-# Design Spec — `@thanhlong/agent-forge`
+# Design Spec — `@ndtl/agentkit`
 
 > A lean, **dev-focused** Claude Code scaffolding CLI.
 > Clean-room design (no code copied from `@ennamjsc/agents-scaffold`); informed by its proven patterns.
 > Status: **approved via brainstorming** — pending user review of this spec before planning.
-> Date: 2026-07-16 · Author: Ngô Duy Thành Long (@thanhlong)
+> Date: 2026-07-16 · Author: Ngô Duy Thành Long (npm scope `@ndtl`)
 
 ---
 
 ## 1. Overview & goals
 
-`agent-forge` installs an **optimized, dev-only** Claude Code toolkit into a project in a couple of commands, and (P2) can bootstrap a fresh project with a standard architecture per stack.
+`agentkit` installs an **optimized, dev-only** Claude Code toolkit into a project in a couple of commands, and (P2) can bootstrap a fresh project with a standard architecture per stack.
 
 **Who it serves**
-- **Dev with an existing project** → `npx @thanhlong/agent-forge <profile>` drops in agents, slash-commands, skills, Serena memory, MCP wiring, and an optimized `CLAUDE.md`/`AGENTS.md`.
-- **Dev starting fresh** (P2) → `npx @thanhlong/agent-forge new <stack>` scaffolds a standard-architecture source tree, then installs the config.
+- **Dev with an existing project** → `npx @ndtl/agentkit <profile>` drops in agents, slash-commands, skills, Serena memory, MCP wiring, and an optimized `CLAUDE.md`/`AGENTS.md`.
+- **Dev starting fresh** (P2) → `npx @ndtl/agentkit new <stack>` scaffolds a standard-architecture source tree, then installs the config.
 
 **Design north stars**
 - **Lean over broad** — only dev roles; drop everything the upstream carried for exec/HR/BA/PM/CISO/marketing/accounting/data/design/game.
@@ -41,13 +41,13 @@ P1 delivers standalone value. P2 is outlined in §10 and gets its own spec/plan/
 
 | Item | Value |
 |---|---|
-| Package name | `@thanhlong/agent-forge` |
-| Bin | `agent-forge` |
-| npm scope | `@thanhlong` — **must be claimed** (npm org/user) before first publish |
+| Package name | `@ndtl/agentkit` |
+| Bin | `agentkit` |
+| npm scope | `@ndtl` — **NOT yet created**; must be registered (npm org/user) before first publish. Fallbacks in §12. |
 | License | MIT (our own — avoids upstream's restrictive license) |
 | Node | ≥ 20 |
-| Repo | `f:\Projects\agent-forge` (fresh git repo, branch `main`) |
-| Install | `npm i -D @thanhlong/agent-forge` then `npx @thanhlong/agent-forge`, or one-shot `npx @thanhlong/agent-forge@latest <profile>` |
+| Repo | `f:\Projects\agentkit` (fresh git repo, branch `main`) |
+| Install | `npm i -D @ndtl/agentkit` then `npx @ndtl/agentkit`, or one-shot `npx @ndtl/agentkit@latest <profile>` |
 | Publish files | `dist/`, `templates/` |
 
 ---
@@ -58,7 +58,7 @@ P1 delivers standalone value. P2 is outlined in §10 and gets its own spec/plan/
 
 **Command surface**
 ```
-npx @thanhlong/agent-forge [profiles...]   Install config into cwd. No arg → wizard (role → stack).
+npx @ndtl/agentkit [profiles...]   Install config into cwd. No arg → wizard (role → stack).
   --dry-run          Print the plan; write nothing.
   --force            Overwrite all conflicts (alias --merge-strategy=overwrite).
   --merge-strategy   ask | skip | overwrite  (default: ask)
@@ -146,7 +146,7 @@ interface ProfileDef {
 - `AGENTS.md` — 13 rules, tightened for dev, **+ a short Data-safety rule** (the useful bit folded out of ORG.md).
 - `CLAUDE.md` skeleton with the scaffold marker block (see §6).
 - `.serena/` memory tree (`memories/{decisions,services,backlog,comms/{active,resolved}}`, `checkpoint/`, `INDEX.md`, `project.yml`).
-- Commands: `boot`, `checkpoint`, `memory`, `escalate` (+ `create-issue` retargeted or dropped — see open questions).
+- Commands: `boot`, `checkpoint`, `memory`, `escalate`, `create-issue` (**retargeted to the user's own repo** — see §12).
 - `.claude/hooks/session-start.{ps1,sh}` — reminder-only SessionStart hook + `settings.json` wiring.
 - `.mcp.json` with `serena` + `context7`; **MCP catalog** for `extraMcp` resolution: `figma`, `pencil`, `github`, `postgres` (add more as needed).
 
@@ -164,7 +164,7 @@ interface ProfileDef {
 
 ## 6. `CLAUDE.md` / `AGENTS.md` optimization
 
-**`CLAUDE.md`** — one scaffold-owned marker block (`<!-- agent-forge:start -->` … `:end`), target **~5–6 KB** core + a small profile partial. Above the block is a user-editable project-context zone (single source of project truth; replaces standalone ORG.md).
+**`CLAUDE.md`** — one scaffold-owned marker block (`<!-- agentkit:start -->` … `:end`), target **~5–6 KB** core + a small profile partial. Above the block is a user-editable project-context zone (single source of project truth; replaces standalone ORG.md).
 
 | # | Section | Note |
 |---|---|---|
@@ -214,10 +214,10 @@ Read-only, non-destructive, exits non-zero only on ERROR findings:
 
 **Two entry points, one source of truth.**
 
-**A) Greenfield — `agent-forge new <stack> [name]`** (deterministic CLI):
+**A) Greenfield — `agentkit new <stack> [name]`** (deterministic CLI):
 1. Run the official generator (`dotnet new`, `create-next-app`, `npm create vite`, `flutter create`, `create-expo-app`, `uv init`, `go mod init`, express template).
 2. Apply a deterministic **architecture overlay** from `templates/init/<stack>/**`.
-3. Install the Claude config (= `agent-forge <profile>`).
+3. Install the Claude config (= `agentkit <profile>`).
 4. Point the user to `/scaffold-review`.
 
 **B) Existing project — `source-architect` agent + `/scaffold-structure`** (in Claude Code):
@@ -241,19 +241,19 @@ DevOps profiles → IaC/CI skeleton instead of app source. `qa` / `tech-writer` 
 
 ## 11. Success criteria (P1)
 
-- `npx @thanhlong/agent-forge <profile>` installs the expected file set into a project.
+- `npx @ndtl/agentkit <profile>` installs the expected file set into a project.
 - Re-run is **idempotent**: only the marker block updates; user content and user JSON keys survive.
 - `--list`, `--doctor`, `--dry-run`, `--no-prompts <profile>`, multi-profile compose all work.
 - `CLAUDE.md` core stays ≤ ~6 KB; Stack Conventions injected from the selected profile.
 - `ORG.md` absent unless `--org`.
-- `npm run build` + `vitest` green; package is `npm publish`-able under `@thanhlong`.
+- `npm run build` + `vitest` green; package is `npm publish`-able under `@ndtl`.
 
 ---
 
 ## 12. Open questions / assumptions
 
-1. **npm scope** — assumes `@thanhlong` is (or will be) owned by the user. If not, fall back to unscoped or a different scope.
-2. **`create-issue` command** — upstream points it at the ennam repo. Retarget to the user's own repo, or drop from `_shared`? (assumption: retarget to `thanhlong/agent-forge` issues.)
+1. **npm scope `@ndtl`** — **not yet created.** Before first publish the user must register the `@ndtl` org/user on npm. Fallbacks if unavailable: unscoped `agentkit` (if the name is free), or a different scope. Does not block P1 development (only publish).
+2. **`create-issue` target** — retarget to the user's own GitHub repo. Assumed slug: `ndtl/agentkit`. **Confirm the exact GitHub `owner/repo`** (and assignee, if any) so the command template is correct.
 3. **Exact per-stack architecture conventions** — defaults in §10 are opinionated; final shapes decided in the P2 spec.
 4. **express official generator** — no first-party `create-express`; P2 will ship a maintained template instead.
 5. **Content authoring depth** — P1 authors agent/command/skill/partial content per profile; volume is significant but mechanical (15 profiles). Plan will sequence this to avoid one giant step.
