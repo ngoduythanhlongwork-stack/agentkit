@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { resolveProfiles, listProfiles } from './profiles.js';
+import { resolveProfiles, listProfiles, profileHasTemplates } from './profiles.js';
 import { runWizard } from './wizard.js';
 import { installOnce } from './execute.js';
 import { runDoctor } from './doctor.js';
@@ -47,6 +47,12 @@ cli
     let profiles;
     try { profiles = resolveProfiles(names); }
     catch (e) { console.error(`Error: ${(e as Error).message}`); process.exit(2); }
+
+    for (const p of profiles) {
+      if (!profileHasTemplates(p)) {
+        console.error(`  Warning: profile "${p.name}" has no stack templates yet (Milestone 1 ships: next). Installing shared config only.`);
+      }
+    }
 
     const cwd = process.cwd();
     if (flags.dryRun) {

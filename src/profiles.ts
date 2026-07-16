@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import type { ProfileDef } from './types.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -40,3 +41,5 @@ export function resolveProfiles(names: string[]): ProfileDef[] {
 
 export function listProfiles(): ProfileDef[] { return Object.values(REGISTRY); }
 export function getSharedDir(): string { return dir('_shared'); }
+
+export function profileHasTemplates(p: ProfileDef): boolean { return existsSync(p.templateDir); }

@@ -19,8 +19,10 @@ export async function runWizard(): Promise<string[]> {
   const role = await p.select({
     message: 'Role', options: Object.keys(STACKS).map((r) => ({ value: r, label: r })),
   }) as string;
+  if (p.isCancel(role)) { p.cancel('Cancelled.'); process.exit(0); }
   const stack = await p.select({
     message: 'Stack', options: Object.keys(STACKS[role]).map((s) => ({ value: s, label: s })),
   }) as string;
+  if (p.isCancel(stack)) { p.cancel('Cancelled.'); process.exit(0); }
   return roleToProfiles(role, stack);
 }
