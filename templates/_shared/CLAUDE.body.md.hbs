@@ -1,0 +1,22 @@
+## agentkit workflow (profile: {{profile}})
+
+### 1. Session Boot Protocol
+Before reading source: (1) read `.serena/memories/INDEX.md` → relevant `services/` → `comms/active/` → `backlog/`; (2) read the latest `.serena/checkpoint/`; (3) only then read the specific source files your task needs. Scanning `src/` first is a protocol violation.
+
+### 2. Knowledge Source Priority
+Serena memories → targeted source reads → git history → ask the user. Prefer existing knowledge over re-exploring.
+
+### 3. Superpowers Workflow (skip phases for trivial tasks; say which you skip)
+| Phase | Skill | When |
+|---|---|---|
+| Understand | brainstorming | new features / behavior change |
+| Plan | writing-plans | 3+ steps or multi-file |
+| Implement | TDD / executing-plans | always |
+| Verify | verification-before-completion | **never skip** |
+| Review | requesting-code-review | shared/critical code |
+
+### 4. Serena Memory + Checkpoint
+Record durable decisions in `decisions/<topic>.md`; module state in `services/<module>.md`. **Write a checkpoint** to `.serena/checkpoint/<agent>-<YYYY-MM-DD>.md` at the end of every session.
+
+### 6. Project context
+Project-specific facts live above this block (user-editable zone). Agents must not invent facts not stated there or in the repo.
