@@ -16,14 +16,13 @@ export async function projectedContent(
 ): Promise<string> {
   const incoming = await resolveContent(entry, profiles, ctx);
   const existing = await readOrNull(path.join(cwd, entry.relPath));
-  if (existing === null) return incoming;
-  if (entry.kind === 'marker') return mergeMarker(existing, incoming.replace(/\n$/, ''));
-  if (entry.kind === 'append') return mergeLines(existing, incoming);
+  if (entry.kind === 'marker') return mergeMarker(existing ?? '', incoming.replace(/\n$/, ''));
+  if (entry.kind === 'append') return mergeLines(existing ?? '', incoming);
   if (entry.kind === 'json') {
-    const u = existing.trim() ? JSON.parse(existing) : {};
-    return JSON.stringify(mergeJson(u, JSON.parse(incoming)), null, 2) + '\n';
+    const obj = existing && existing.trim() ? JSON.parse(existing) : {};
+    return JSON.stringify(mergeJson(obj, JSON.parse(incoming)), null, 2) + '\n';
   }
-  return incoming; // create/seed
+  return incoming; // create / seed
 }
 
 export async function scanConflicts(
