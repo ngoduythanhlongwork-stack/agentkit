@@ -253,7 +253,7 @@ DevOps profiles → IaC/CI skeleton instead of app source. `qa` / `tech-writer` 
 ## 12. Open questions / assumptions
 
 1. **npm scope `@ndtl`** — **not yet created.** Before first publish the user must register the `@ndtl` org/user on npm. Fallbacks if unavailable: unscoped `agentkit` (if the name is free), or a different scope. Does not block P1 development (only publish).
-2. **`create-issue` target** — retarget to the user's own GitHub repo. Assumed slug: `ndtl/agentkit`. **Confirm the exact GitHub `owner/repo`** (and assignee, if any) so the command template is correct.
+2. **`create-issue` target** — **resolved.** GitHub owner is the login `ngoduythanhlongwork-stack` (not the display name `ndtl`, and not the npm scope `@ndtl`). Command targets `ngoduythanhlongwork-stack/agentkit`, assignee `ngoduythanhlongwork-stack`. The repo does not exist on GitHub yet — create it before the command is usable.
 3. **Exact per-stack architecture conventions** — defaults in §10 are opinionated; final shapes decided in the P2 spec.
 4. **express official generator** — no first-party `create-express`; P2 will ship a maintained template instead.
 5. **Content authoring depth** — P1 authors agent/command/skill/partial content per profile; volume is significant but mechanical (15 profiles). Plan will sequence this to avoid one giant step.
