@@ -17,6 +17,17 @@ beforeAll(async () => {
   await mkdir(next, { recursive: true });
   await writeFile(path.join(root, 'next', 'CLAUDE.partial.md.hbs'), 'conv');
   await writeFile(path.join(next, 'web-dev.md'), 'agent');
+
+  // seed classification fixtures
+  await mkdir(path.join(shared, '.serena', 'memories'), { recursive: true });
+  await writeFile(path.join(shared, '.serena', 'memories', 'INDEX.md'), '# index');
+  await mkdir(path.join(shared, 'empty-dir'), { recursive: true });
+  await writeFile(path.join(shared, 'empty-dir', '.gitkeep'), '');
+
+  // second profile dir, also carrying a CLAUDE.partial.md.hbs (emit-once regression guard)
+  const next2 = path.join(root, 'next2');
+  await mkdir(next2, { recursive: true });
+  await writeFile(path.join(next2, 'CLAUDE.partial.md.hbs'), 'conv2');
 });
 afterAll(async () => { await rm(root, { recursive: true, force: true }); });
 
@@ -30,5 +41,29 @@ describe('enumerateFromDirs', () => {
     expect(byRel['.gitignore'].kind).toBe('append');
     expect(byRel['.claude/settings.json'].kind).toBe('json');
     expect(byRel['.claude/agents/web-dev.md'].kind).toBe('create');
+  });
+
+  it('emits exactly one CLAUDE.md entry across multiple profile dirs', async () => {
+    const entries = await enumerateFromDirs(path.join(root, '_shared'), [
+      path.join(root, 'next'),
+      path.join(root, 'next2'),
+    ]);
+    const claudeEntries = entries.filter((e) => e.relPath === 'CLAUDE.md');
+    expect(claudeEntries).toHaveLength(1);
+    expect(claudeEntries[0].compose).toBe('claude');
+  });
+
+  it('classifies .serena/ files and .gitkeep files as seed', async () => {
+    const entries = await enumerateFromDirs(path.join(root, '_shared'), [path.join(root, 'next')]);
+    const byRel = Object.fromEntries(entries.map((e) => [e.relPath, e]));
+    expect(byRel['.serena/memories/INDEX.md'].kind).toBe('seed');
+    expect(byRel['empty-dir/.gitkeep'].kind).toBe('seed');
+  });
+
+  it('does not throw on a missing profile dir and contributes no entries', async () => {
+    const missing = path.join(root, 'does-not-exist');
+    const withMissing = await enumerateFromDirs(path.join(root, '_shared'), [missing]);
+    const withoutAny = await enumerateFromDirs(path.join(root, '_shared'), []);
+    expect(withMissing).toEqual(withoutAny);
   });
 });

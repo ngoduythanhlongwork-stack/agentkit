@@ -7,7 +7,10 @@ async function walk(dir: string): Promise<string[]> {
   const out: string[] = [];
   let items;
   try { items = await readdir(dir, { withFileTypes: true }); }
-  catch { return out; }              // absent profile dir → no files
+  catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return out; // absent profile dir → no files
+    throw err;
+  }
   for (const it of items) {
     const abs = path.join(dir, it.name);
     if (it.isDirectory()) out.push(...(await walk(abs)));
