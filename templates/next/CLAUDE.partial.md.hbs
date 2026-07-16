@@ -1,0 +1,6 @@
+## 5. Stack Conventions — Next.js
+
+**Architecture** (App Router, feature-first): `app/` (routes + layouts + server actions), `components/` (shared UI), `features/<feature>/` (feature-local components/hooks/actions), `lib/` (clients, utils), `server/` (server-only data access).
+**Rules:** Server Components by default; `"use client"` only where interactivity is needed. Mutations via Server Actions in `app/**/actions.ts`. Data fetching in Server Components or Route Handlers — never expose secrets to client bundles.
+**Commands:** test `npm test` (Vitest) · e2e `npx playwright test` · lint `npm run lint` · format `npx prettier -w .`
+**Do/Don't:** Do colocate tests next to code. Don't fetch in `useEffect` when a Server Component can fetch; don't put secrets in `NEXT_PUBLIC_*`.
